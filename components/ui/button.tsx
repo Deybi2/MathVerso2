@@ -1,7 +1,8 @@
+import * as React from 'react';
+import { Text, Platform, Pressable, PressableProps } from 'react-native';
 import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Platform, Pressable } from 'react-native';
 
 const buttonVariants = cva(
   cn(
@@ -13,96 +14,95 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: cn(
-          'bg-primary shadow-sm shadow-black/5 active:bg-primary/90',
-          Platform.select({ web: 'hover:bg-primary/90' })
-        ),
-        destructive: cn(
-          'bg-destructive shadow-sm shadow-black/5 active:bg-destructive/90 dark:bg-destructive/60',
-          Platform.select({
-            web: 'hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40',
-          })
-        ),
-        outline: cn(
-          'border border-border bg-background shadow-sm shadow-black/5 active:bg-accent dark:border-input dark:bg-input/30 dark:active:bg-input/50',
-          Platform.select({
-            web: 'hover:bg-accent dark:hover:bg-input/50',
-          })
+        primary: cn(
+          'bg-blue-600 active:bg-blue-700',
+          Platform.select({ web: 'hover:bg-blue-700' })
         ),
         secondary: cn(
-          'bg-secondary shadow-sm shadow-black/5 active:bg-secondary/80',
-          Platform.select({ web: 'hover:bg-secondary/80' })
+          'bg-green-600 active:bg-green-700',
+          Platform.select({ web: 'hover:bg-green-700' })
+        ),
+        destructive: cn(
+          'bg-red-600 active:bg-red-700',
+          Platform.select({ web: 'hover:bg-red-700' })
+        ),
+        outline: cn(
+          'border border-gray-400 bg-transparent active:bg-gray-100',
+          Platform.select({ web: 'hover:bg-gray-200' })
         ),
         ghost: cn(
-          'active:bg-accent dark:active:bg-accent/50',
-          Platform.select({ web: 'hover:bg-accent dark:hover:bg-accent/50' })
+          'bg-transparent active:bg-gray-100',
+          Platform.select({ web: 'hover:bg-gray-100' })
         ),
-        link: '',
+        link: 'bg-transparent',
       },
       size: {
-        default: cn('h-10 px-4 py-2 sm:h-9', Platform.select({ web: 'has-[>svg]:px-3' })),
-        sm: cn('h-9 gap-1.5 rounded-md px-3 sm:h-8', Platform.select({ web: 'has-[>svg]:px-2.5' })),
-        lg: cn('h-11 rounded-md px-6 sm:h-10', Platform.select({ web: 'has-[>svg]:px-4' })),
-        icon: 'h-10 w-10 sm:h-9 sm:w-9',
+        default: cn('h-12 px-5 rounded-lg'),
+        sm: cn('h-10 px-3 rounded-md'),
+        lg: cn('h-14 px-7 rounded-xl'),
       },
     },
     defaultVariants: {
-      variant: 'default',
+      variant: 'primary',
       size: 'default',
     },
   }
 );
 
 const buttonTextVariants = cva(
-  cn(
-    'text-sm font-medium text-foreground',
-    Platform.select({ web: 'pointer-events-none transition-colors' })
-  ),
+  cn('text-center font-semibold', Platform.select({ web: 'transition-colors' })),
   {
     variants: {
       variant: {
-        default: 'text-primary-foreground',
+        primary: 'text-white',
+        secondary: 'text-white',
         destructive: 'text-white',
-        outline: cn(
-          'group-active:text-accent-foreground',
-          Platform.select({ web: 'group-hover:text-accent-foreground' })
-        ),
-        secondary: 'text-secondary-foreground',
-        ghost: 'group-active:text-accent-foreground',
-        link: cn(
-          'text-primary group-active:underline',
-          Platform.select({ web: 'underline-offset-4 hover:underline group-hover:underline' })
-        ),
+        outline: 'text-gray-700',
+        ghost: 'text-gray-800',
+        link: 'text-blue-600 underline',
       },
       size: {
-        default: '',
-        sm: '',
-        lg: '',
-        icon: '',
+        default: 'text-lg',
+        sm: 'text-sm',
+        lg: 'text-xl',
       },
     },
     defaultVariants: {
-      variant: 'default',
+      variant: 'primary',
       size: 'default',
     },
   }
 );
 
-type ButtonProps = React.ComponentProps<typeof Pressable> &
-  React.RefAttributes<typeof Pressable> &
-  VariantProps<typeof buttonVariants>;
+type ButtonProps = Omit<PressableProps, 'ref'> &
+  VariantProps<typeof buttonVariants> & {
+    children?: React.ReactNode;
+  };
 
-function Button({ className, variant, size, ...props }: ButtonProps) {
-  return (
-    <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
-      <Pressable
-        className={cn(props.disabled && 'opacity-50', buttonVariants({ variant, size }), className)}
-        role="button"
-        {...props}
-      />
-    </TextClassContext.Provider>
-  );
-}
+const Button = React.forwardRef<React.ElementRef<typeof Pressable>, ButtonProps>(
+  ({ className, variant, size, children, ...props }, ref) => {
+    return (
+      <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
+        <Pressable
+          ref={ref}
+          className={cn(
+            props.disabled && 'opacity-50',
+            buttonVariants({ variant, size }),
+            className
+          )}
+          role="button"
+          {...props}
+        >
+          {/* ✅ Ahora el texto usa los estilos de la variante */}
+          <Text className={buttonTextVariants({ variant, size })}>{children}</Text>
+        </Pressable>
+      </TextClassContext.Provider>
+    );
+  }
+);
+
+Button.displayName = 'Button';
 
 export { Button, buttonTextVariants, buttonVariants };
 export type { ButtonProps };
+
