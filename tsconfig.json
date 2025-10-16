@@ -3,11 +3,15 @@
   "compilerOptions": {
     "jsx": "react",
     "strict": true,
-    "types": ["nativewind/types"],
+    "types": ["nativewind/types","jest",
+      "jest-expo",
+      "@testing-library/jest-native"],
     "baseUrl": ".",
     "paths": {
       "@/*": ["*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "nativewind-env.d.ts","src/**/*",
+    "app/**/*",
+    "__tests__/**/*"]
 }
