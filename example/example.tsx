@@ -1,5 +1,6 @@
 import { PropsWithChildren } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import React from 'react';
 
 
 export const CustomText = ({ children }: PropsWithChildren) => <Text>{children}</Text>;
